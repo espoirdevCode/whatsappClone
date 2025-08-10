@@ -1,0 +1,22 @@
+export const GroupeChat:GroupeChat[] = [
+    {
+        id:1,
+        label:"Tous",
+        nombreMessages:0
+    }, 
+    {
+        id:2,
+        label:"Favoris",
+        nombreMessages:4
+    }, 
+    {
+        id:3,
+        label:"nonlues",
+        nombreMessages:16
+    },
+    {
+        id:4,
+        label:"importants",
+        nombreMessages:17
+    }
+]

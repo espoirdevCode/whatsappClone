@@ -1,0 +1,60 @@
+# ========================
+# Node.js & JavaScript
+# ========================
+
+# Dépendances
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Fichiers de tests
+coverage/
+
+# Fichiers sensibles
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ========================
+# Next.js (frontend)
+# ========================
+
+# Build output
+.next/
+out/
+
+# Caches
+.next/cache/
+.vscode/
+*.swp
+
+# ========================
+# Express / Node.js (backend)
+# ========================
+
+# Build
+dist/
+build/
+
+# ========================
+# OS / Éditeurs
+# ========================
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# IDEs
+.idea/
+*.iml
+
+# Autres caches
+.cache/

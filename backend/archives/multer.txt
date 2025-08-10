@@ -1,0 +1,299 @@
+Voici une **formation complète sur `multer`**, structurée en modules pédagogiques, pour bien comprendre comment gérer les fichiers dans une application Node.js avec Express.
+
+---
+
+# 🎓 Formation Complète Multer (Express.js)
+
+---
+
+## 📚 Sommaire
+
+1. [Introduction à Multer](#1-introduction-à-multer)
+2. [Installation et configuration](#2-installation-et-configuration)
+3. [Upload simple (1 seul fichier)](#3-upload-simple-1-seul-fichier)
+4. [Gérer plusieurs fichiers](#4-gérer-plusieurs-fichiers)
+5. [Storage personnalisé avec extension](#5-storage-personnalisé-avec-extension)
+6. [Filtrer les types de fichiers](#6-filtrer-les-types-de-fichiers)
+7. [Limiter la taille des fichiers](#7-limiter-la-taille-des-fichiers)
+8. [Servir les fichiers uploadés (static)](#8-servir-les-fichiers-uploadés-static)
+9. [Gestion des erreurs](#9-gestion-des-erreurs)
+10. [Bonnes pratiques et sécurité](#10-bonnes-pratiques-et-sécurité)
+
+---
+
+## 1. 🔍 Introduction à Multer
+
+`multer` est un middleware pour Express.js permettant de gérer des requêtes multipart/form-data, **le type utilisé pour envoyer des fichiers depuis un formulaire HTML** ou `FormData` en JavaScript.
+
+> Il permet de recevoir, stocker et traiter des fichiers côté serveur.
+
+---
+
+## 2. ⚙️ Installation et configuration
+
+```bash
+npm install multer
+```
+
+Puis dans ton fichier serveur :
+
+```js
+import express from "express";
+import multer from "multer";
+
+const app = express();
+```
+
+---
+
+## 3. 📎 Upload simple (1 seul fichier)
+
+```js
+const upload = multer({ dest: "./uploads/" });
+
+app.post("/upload", upload.single("file"), (req, res) => {
+  console.log(req.file); // Détails du fichier
+  res.send("Fichier reçu");
+});
+```
+
+* `upload.single("file")` → "file" est le nom du champ dans le `FormData` ou le `<input name="file">`
+
+---
+
+## 4. 📂 Gérer plusieurs fichiers
+
+### ✅ Plusieurs fichiers avec le même champ :
+
+```js
+app.post("/upload-multiple", upload.array("files", 5), (req, res) => {
+  console.log(req.files); // Array de fichiers
+  res.send("Fichiers reçus");
+});
+```
+
+### ✅ Plusieurs fichiers avec des champs différents :
+
+```js
+const multi = upload.fields([
+  { name: "avatar", maxCount: 1 },
+  { name: "gallery", maxCount: 5 },
+]);
+
+app.post("/upload-fields", multi, (req, res) => {
+  console.log(req.files.avatar); // [File]
+  console.log(req.files.gallery); // [File, File, ...]
+});
+```
+
+---
+
+## 5. 🧠 Storage personnalisé avec extension
+
+```js
+import path from "path";
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "./uploads/");
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const name = file.fieldname + "-" + Date.now() + ext;
+    cb(null, name);
+  },
+});
+
+const upload = multer({ storage });
+```
+
+---
+
+## 6. 🔒 Filtrer les types de fichiers
+
+```js
+const upload = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/png", "image/jpeg", "image/webp"];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error("Type de fichier non autorisé"), false);
+  },
+});
+```
+
+---
+
+## 7. 📏 Limiter la taille des fichiers
+
+```js
+const upload = multer({
+  storage,
+  limits: { fileSize: 1024 * 1024 * 2 }, // 2 Mo max
+});
+```
+
+---
+
+## 8. 🌐 Servir les fichiers uploadés (static)
+
+```js
+app.use("/uploads", express.static("uploads"));
+```
+
+Ainsi, `http://localhost:8000/uploads/image.jpg` servira ton fichier.
+
+---
+
+## 9. 🧯 Gestion des erreurs
+
+Middleware d'erreur :
+
+```js
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: "Erreur Multer", message: err.message });
+  } else if (err) {
+    return res.status(500).json({ error: "Erreur serveur", message: err.message });
+  }
+  next();
+});
+```
+
+---
+
+## 10. ✅ Bonnes pratiques & sécurité
+
+* ✅ **Filtrer les types MIME** pour éviter les fichiers dangereux
+* ✅ **Limiter la taille** pour éviter les attaques DOS
+* ✅ **Changer les noms de fichiers** pour éviter les collisions
+* ✅ **Ne pas stocker sur le disque en prod**, privilégier **S3**, **Cloudinary**, etc.
+* ✅ **Nettoyer les fichiers** inutilisés
+
+---
+
+## 💡 Exercice pratique
+
+Crée un mini-formulaire Next.js qui :
+
+* Permet d’envoyer une image et du texte
+* Upload le fichier côté Express avec multer
+* Affiche l’image uploadée dans le navigateur
+
+Je peux te fournir cet exemple complet si tu veux, dis-le simplement.
+
+---
+
+Souhaites-tu que je transforme cette formation en PDF, ou que je t’ajoute un exemple **Next.js + Express + Multer** clé en main ?
+
+
+
+
+
+PROBLEME FICHIER NON RECONNU
+
+Oui, c'est **comportement normal** de `multer` quand tu utilises cette config :
+
+```js
+const upload = multer({ dest: './public/uploads/' });
+```
+
+Dans ce mode, `multer` utilise son **storage par défaut** (`DiskStorage` avec nom de fichier auto-généré sans extension). Donc :
+
+* ✅ Les fichiers sont bien enregistrés
+* ❌ Mais leurs noms sont comme `22a0dd6c827cbbfb3f1b390c3f4bc838` (sans extension)
+* ❌ Ce ne sont pas *reconnus comme images* car il n'y a pas `.png`, `.jpg`, etc.
+
+---
+
+## ✅ Solution : utiliser `multer.diskStorage` avec une fonction pour garder l’extension
+
+Voici comment **configurer `multer`** pour :
+
+1. Sauvegarder les fichiers avec leur nom d’origine ou
+2. Ajouter automatiquement la bonne extension
+
+---
+
+### ✅ Version recommandée : nom propre avec extension
+
+```js
+import multer from "multer";
+import path from "path";
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "./public/uploads/");
+  },
+  filename: function (req, file, cb) {
+    // Garde le nom original avec date pour éviter les doublons
+    const ext = path.extname(file.originalname); // .jpg, .png...
+    const baseName = path.basename(file.originalname, ext);
+    const uniqueName = `${baseName}-${Date.now()}${ext}`;
+    cb(null, uniqueName);
+  },
+});
+
+const upload = multer({ storage });
+```
+
+Puis dans ta route :
+
+```js
+router.post("/", upload.single("file"), async (req, res) => {
+  const file = req.file;
+  console.log(file.filename); // contient bien le .jpg ou .png
+});
+```
+
+---
+
+### 📁 Résultat :
+
+Le fichier sera enregistré comme :
+
+```
+public/uploads/image-1718123151230.jpg
+```
+
+Et tu pourras le servir statiquement si tu ajoutes :
+
+```js
+app.use('/uploads', express.static('public/uploads'));
+```
+
+Ensuite côté front, tu y accèdes via :
+
+```
+http://localhost:8000/uploads/image-1718123151230.jpg
+```
+
+---
+
+### ❓Option : limiter les fichiers aux images
+
+Tu peux aussi filtrer les types MIME :
+
+```js
+const upload = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const types = ['image/jpeg', 'image/png', 'image/webp'];
+    if (types.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Seules les images sont autorisées.'));
+    }
+  }
+});
+```
+
+---
+
+Souhaites-tu :
+
+* Ajouter une **taille limite** au fichier ?
+* Générer une **vignette automatiquement** (thumbnail) ?
+* Stocker le fichier sur **Cloudinary**, **S3**, etc. au lieu du disque local ?
+
+Je peux te guider là-dessus aussi.
